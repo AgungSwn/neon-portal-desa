@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Portal Desa Candi Badut</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  :root{--biru:#1d3e4f;--biru2:#2f5d73;--biru3:#3a6e87;--latar:#eef3f5;--teks:#1f2a2e;--abu:#6b7a80;--garis:#dde6ea;--rad:18px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--latar);color:var(--teks);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
+  button,input,select{font:inherit;color:inherit}
+  .sembunyi{display:none!important}
+  /* Login */
+  #hLogin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/16px 16px,linear-gradient(150deg,#163240,#3a6e87)}
+  .kotak-login{background:#fff;border-radius:24px;padding:30px 22px 24px;width:100%;max-width:380px;box-shadow:0 20px 40px rgba(0,0,0,.25);text-align:center}
+  .lambang{width:68px;height:68px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:28px;color:#1d3e4f;
+    background:linear-gradient(145deg,#ffe2b8,#ff9a6b);box-shadow:0 0 0 5px rgba(255,154,107,.25)}
+  .kotak-login h1{margin:0;font-size:22px;color:var(--biru);font-weight:800}
+  .kotak-login p{margin:4px 0 20px;color:var(--abu);font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase}
+  label{display:block;text-align:left;font-size:12.5px;font-weight:700;color:var(--abu);margin:0 0 6px 2px}
+  input,select{width:100%;height:52px;padding:0 16px;border:1.5px solid var(--garis);border-radius:14px;background:#fff;font-size:16px;outline:none}
+  input:focus,select:focus{border-color:var(--biru3);box-shadow:0 0 0 3px rgba(58,110,135,.15)}
+  .f{margin-bottom:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:52px;padding:0 20px;border:0;border-radius:14px;cursor:pointer;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--biru2),var(--biru3));box-shadow:0 6px 14px rgba(29,62,79,.25)}
+  .btn.blok{width:100%}.btn.sek{background:#fff;color:var(--biru);border:1.5px solid var(--garis);box-shadow:none}
+  .btn.kecil{height:36px;padding:0 13px;font-size:13px;border-radius:10px}.btn.merah{background:#c0392b;box-shadow:none}
+  .btn:disabled{opacity:.6}
+  .pesan{min-height:18px;font-size:13px;color:#c0392b;margin-top:10px}
+  /* Header */
+  .hdr{position:relative;overflow:hidden;color:#fff;padding:18px 18px 20px;padding-top:calc(18px + env(safe-area-inset-top));border-radius:0 0 28px 28px;
+    background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.6px) 0 0/16px 16px,linear-gradient(135deg,#163240,#2f5d73 60%,#3a6e87)}
+  .hdr::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#ff7e5f,#feb47b,#ffd86b,#ff9a8b,#ff6a88)}
+  .hdr-isi{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .hdr .lambang{width:54px;height:54px;font-size:22px;margin:0;flex:0 0 54px}
+  .hdr .j1{font-size:21px;font-weight:800;line-height:1.15}.hdr .j2{font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:#ffd8a8;font-weight:700;margin-top:3px}
+  .hdr .kanan{margin-left:auto;display:flex;gap:8px}
+  .hdr .ib{width:42px;height:42px;border-radius:13px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer}
+  .salam{max-width:960px;margin:14px auto 0;font-size:14px;opacity:.92}.salam b{display:block;font-size:17px;margin-top:2px}
+  main{max-width:960px;margin:0 auto;padding:18px 16px calc(30px + env(safe-area-inset-bottom))}
+  /* Kartu aplikasi */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .app{position:relative;overflow:hidden;border:0;text-align:left;cursor:pointer;border-radius:22px;padding:20px 18px;color:#fff;min-height:150px;box-shadow:0 10px 24px rgba(20,40,50,.18);transition:transform .15s}
+  .app:active{transform:scale(.98)}
+  .app i.ikon{font-size:30px;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.18);margin-bottom:14px}
+  .app .nm{font-size:19px;font-weight:800}.app .ds{font-size:13px;opacity:.9;margin-top:4px;line-height:1.45}
+  .app .peran{position:absolute;top:16px;right:16px;font-size:11px;font-weight:800;letter-spacing:.5px;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 10px}
+  .app::after{content:"";position:absolute;right:-40px;bottom:-40px;width:150px;height:150px;border-radius:50%;border:26px solid rgba(255,255,255,.08)}
+  .app.jamaah{background:linear-gradient(140deg,#1d3e4f,#3a6e87)}
+  .app.musyawarah{background:linear-gradient(140deg,#0a3d2b,#2e7d5b)}
+  .app.keuangan{background:linear-gradient(140deg,#1f2937,#b45309)}
+  .app.mati{filter:grayscale(1);opacity:.45;cursor:not-allowed}
+  .judul{font-size:17px;font-weight:800;color:var(--biru);margin:22px 2px 12px;display:flex;align-items:center;gap:8px}
+  .kartu{background:#fff;border-radius:var(--rad);padding:16px;box-shadow:0 2px 10px rgba(20,40,50,.07);margin-bottom:14px}
+  .baris{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.baris>div{flex:1;min-width:180px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:9px 8px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top}
+  th{font-size:12px;color:var(--abu);background:#f6f9fa}
+  .lencana{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 9px;background:#e8f0f3;color:#2f5d73;margin:1px 2px 1px 0}
+  .lencana.off{background:#f1f3f4;color:#9aa5a9}
+  .ket{font-size:12.5px;color:var(--abu);line-height:1.5}
+  /* Layar aplikasi */
+  #hApp{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column}
+  .bar-app{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top));color:#fff;
+    background:linear-gradient(90deg,#163240,#2f5d73)}
+  .bar-app button{height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .bar-app .nm{flex:1;text-align:center;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bingkai{flex:1;width:100%;border:0;background:#fff}
+  .muat{position:absolute;inset:46px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--biru);font-weight:700;background:#fff}
+  .putar{width:34px;height:34px;border:4px solid #d6e4ea;border-top-color:var(--biru3);border-radius:50%;animation:p .8s linear infinite}
+  @keyframes p{to{transform:rotate(360deg)}}
+  /* Modal */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(15,30,40,.5);display:flex;align-items:flex-end;justify-content:center}
+  .modal .isi{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  @media(min-width:700px){.modal{align-items:center}.modal .isi{border-radius:22px}}
+  .modal h3{margin:0 0 14px;color:var(--biru)}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#163240;color:#fff;padding:12px 18px;border-radius:14px;z-index:90;font-weight:600;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+  #toast.on{opacity:1}#toast.err{background:#c0392b}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<section id="hLogin" class="sembunyi">
+  <form class="kotak-login" id="fLogin">
+    <div class="lambang"><i class="fa-solid fa-mosque"></i></div>
+    <h1>Candi Badut</h1>
+    <p>Portal Aplikasi Desa</p>
+    <div class="f"><label for="lgU">Username</label><input id="lgU" autocomplete="username" autocapitalize="none" required></div>
+    <div class="f"><label for="lgP">Password</label><input id="lgP" type="password" autocomplete="current-password" required></div>
+    <button class="btn blok" id="lgB"><i class="fa-solid fa-right-to-bracket"></i> Masuk</button>
+    <div class="pesan" id="lgM"></div>
+  </form>
+</section>
+
+<!-- BERANDA -->
+<section id="hBeranda" class="sembunyi">
+  <header class="hdr">
+    <div class="hdr-isi">
+      <div class="lambang"><i class="fa-solid fa-mosque"></i></div>
+      <div><div class="j1">Candi Badut</div><div class="j2" id="hdDesa">Portal Aplikasi Desa</div></div>
+      <div class="kanan">
+        <button class="ib" type="button" onclick="P.akunSaya()" aria-label="Akun saya"><i class="fa-solid fa-user-gear"></i></button>
+        <button class="ib" type="button" onclick="P.keluar()" aria-label="Keluar"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+    <div class="salam">Assalamu'alaikum,<b id="hdNama"></b></div>
+  </header>
+  <main>
+    <div class="grid" id="daftarApp"></div>
+    <div id="bagAdmin" class="sembunyi">
+      <div class="judul"><i class="fa-solid fa-users-gear"></i> Kelola Akun</div>
+      <div class="kartu">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+          <div class="ket">Satu akun untuk ketiga aplikasi. Akses tiap aplikasi diatur per akun.</div>
+          <button class="btn kecil" type="button" onclick="P.formAkun()"><i class="fa-solid fa-plus"></i> Akun</button>
+        </div>
+        <div style="overflow-x:auto" id="tabelAkun"></div>
+      </div>
+      <div class="judul"><i class="fa-solid fa-link"></i> Alamat Aplikasi</div>
+      <div class="kartu">
+        <div class="f"><label for="pgDesa">Nama desa</label><input id="pgDesa"></div>
+        <div class="f"><label for="pgJ">Alamat Aplikasi Jamaah (Vercel atau Apps Script)</label><input id="pgJ" placeholder="https://aplikasi-jamaah.vercel.app/exec"></div>
+        <div class="f"><label for="pgM">Alamat Aplikasi Musyawarah (Vercel atau Apps Script)</label><input id="pgM" placeholder="https://aplikasi-musyawarah.vercel.app/exec"></div>
+        <div class="f"><label for="pgK">Alamat Aplikasi Keuangan (Vercel atau Apps Script)</label><input id="pgK" placeholder="https://aplikasi-keuangan.vercel.app/exec"></div>
+        <button class="btn" type="button" onclick="P.simpanPengaturan()"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- LAYAR APLIKASI -->
+<section id="hApp" class="sembunyi">
+  <div class="bar-app">
+    <button type="button" onclick="P.tutupApp()"><i class="fa-solid fa-table-cells-large"></i> Menu</button>
+    <div class="nm" id="appNama"></div>
+    <button type="button" onclick="P.muatUlangApp()" aria-label="Muat ulang"><i class="fa-solid fa-rotate-right"></i></button>
+  </div>
+  <div class="muat" id="appMuat"><div class="putar"></div><div id="appMuatTeks">Membuka aplikasi...</div></div>
+  <iframe id="bingkai" title="Aplikasi" allow="clipboard-write; web-share; camera"></iframe>
+</section>
+
+<!-- MODAL AKUN -->
+<div class="modal sembunyi" id="mAkun">
+  <form class="isi" id="fAkun">
+    <h3 id="mAkunJudul">Akun</h3>
+    <div class="f"><label for="aU">Username</label><input id="aU" autocapitalize="none" required></div>
+    <div class="f"><label for="aN">Nama lengkap</label><input id="aN" required></div>
+    <div class="f"><label for="aP" id="aPL">Password</label><input id="aP" type="password" autocomplete="new-password"></div>
+    <div class="f"><label for="aJ">Aplikasi Jamaah</label>
+      <select id="aJ" onchange="P.aturOp()"><option value="">Tidak ada akses</option><option value="admin">Admin</option><option value="operator">Operator kelompok</option></select></div>
+    <div class="f sembunyi" id="aOpBox"><label for="aOp">Username akun operator di Aplikasi Jamaah</label><input id="aOp" autocapitalize="none" placeholder="mis. opr.gasek"></div>
+    <div class="f"><label for="aM">Aplikasi Musyawarah</label>
+      <select id="aM"><option value="">Tidak ada akses</option><option value="admin">Admin (tanpa ditanya password)</option><option value="pengguna">Pengguna (password musyawarah tetap ditanya)</option></select></div>
+    <div class="f"><label for="aK">Aplikasi Keuangan — username di aplikasi Keuangan</label><input id="aK" autocapitalize="none" placeholder="kosongkan bila tidak ada akses"></div>
+    <div class="f"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aA" style="width:18px;height:18px" checked> Aktif</label></div>
+    <div class="ket" style="margin-bottom:12px">Akun dengan Jamaah = Admin dan Musyawarah = Admin adalah <b>admin portal</b> (bisa kelola akun).<br>
+      Peran di Keuangan (KU Desa, KU Kelompok, Pengurus) mengikuti akun Keuangan yang ditulis di atas.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button type="button" class="btn sek" onclick="P.tutup('mAkun')">Batal</button>
+      <button type="button" class="btn merah sembunyi" id="aHapus" onclick="P.hapusAkun()">Hapus</button>
+      <button class="btn" id="aSimpan">Simpan</button>
+    </div>
+  </form>
+</div>
+
+<!-- MODAL AKUN SAYA -->
+<div class="modal sembunyi" id="mSaya">
+  <form class="isi" id="fSaya">
+    <h3>Akun saya</h3>
+    <div class="ket" id="sayaInfo" style="margin-bottom:12px"></div>
+    <div class="f"><label for="pwL">Password lama</label><input id="pwL" type="password" required></div>
+    <div class="f"><label for="pwB">Password baru (min. 6)</label><input id="pwB" type="password" required></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn sek" onclick="P.tutup('mSaya')">Tutup</button><button class="btn">Ganti password</button></div>
+  </form>
+</div>
+
+<script>
+var P = (function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var S = { token: '', akun: null, daftar: [], app: '' };
+  var APP = [
+    { id: 'jamaah', nm: 'Data Jamaah', ikon: 'fa-users', ds: 'Data jamaah, presensi, jadwal, laporan, kepengurusan' },
+    { id: 'musyawarah', nm: 'Musyawarah', ikon: 'fa-comments', ds: 'Presensi, laporan, usulan & hasil musyawarah' },
+    { id: 'keuangan', nm: 'Keuangan', ikon: 'fa-wallet', ds: 'Setoran, transaksi, setor ke Daerah, laporan kas' }
+  ];
+  function run(fn) {
+    var a = [].slice.call(arguments, 1);
+    return new Promise(function (ok, no) {
+      google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+        var m = (e && e.message) || String(e);
+        if (m.indexOf('SESI_HABIS') >= 0) { toast('Sesi berakhir, silakan masuk lagi.', true); keLogin(); }
+        no(new Error(m));
+      })[fn].apply(null, a);
+    });
+  }
+  var tT; function toast(m, err) { var t = $('toast'); t.textContent = m; t.className = 'on' + (err ? ' err' : ''); clearTimeout(tT); tT = setTimeout(function () { t.className = ''; }, 3500); }
+  function simpanToken(t) { try { t ? localStorage.setItem('portalToken', t) : localStorage.removeItem('portalToken'); } catch (e) {} }
+  function bacaToken() { try { return localStorage.getItem('portalToken') || ''; } catch (e) { return ''; } }
+  function tampil(id) { ['hLogin', 'hBeranda', 'hApp'].forEach(function (x) { $(x).classList.toggle('sembunyi', x !== id); }); }
+  function keLogin() { S.token = ''; simpanToken(''); $('bingkai').src = 'about:blank'; tampil('hLogin'); }
+
+  $('fLogin').addEventListener('submit', function (e) {
+    e.preventDefault(); $('lgB').disabled = true; $('lgM').textContent = '';
+    run('loginPortal', $('lgU').value, $('lgP').value).then(function (r) { S.token = r.token; simpanToken(r.token); masuk(r); $('lgP').value = ''; })
+      .catch(function (er) { $('lgM').textContent = er.message; }).then(function () { $('lgB').disabled = false; });
+  });
+  function masuk(r) {
+    S.akun = r.akun;
+    $('hdNama').textContent = r.akun.nama;
+    $('hdDesa').textContent = 'Portal Aplikasi Desa';
+    $('daftarApp').innerHTML = APP.map(function (a) {
+      var peran = r.akun[a.id], boleh = !!peran;
+      var lbl = !boleh ? 'Tidak ada akses' : a.id === 'jamaah' ? (peran === 'admin' ? 'Admin' : 'Operator') : a.id === 'musyawarah' ? (peran === 'admin' ? 'Admin' : 'Pengguna') : '@' + peran;
+      return '<button type="button" class="app ' + a.id + (boleh ? '' : ' mati') + '" ' + (boleh ? 'onclick="P.buka(\'' + a.id + '\')"' : 'disabled') + '>' +
+        '<span class="peran">' + esc(lbl) + '</span><i class="fa-solid ' + a.ikon + ' ikon"></i><div class="nm">' + a.nm + '</div><div class="ds">' + a.ds + '</div></button>';
+    }).join('');
+    $('bagAdmin').classList.toggle('sembunyi', !r.akun.admin);
+    tampil('hBeranda');
+    if (r.akun.admin) { muatAkun(); muatPengaturan(); }
+  }
+  function keluar() { if (!confirm('Keluar dari portal?')) return; run('keluarPortal', S.token).catch(function () {}); keLogin(); }
+
+  // ---------- Buka aplikasi di dalam portal ----------
+  function buka(app) {
+    S.app = app;
+    var a = APP.filter(function (x) { return x.id === app; })[0];
+    $('appNama').textContent = a.nm; $('appMuat').classList.remove('sembunyi'); $('appMuatTeks').textContent = 'Membuka ' + a.nm + '...';
+    $('bingkai').src = 'about:blank';
+    tampil('hApp');
+    var versi = (Math.min(screen.width, screen.height) < 700 || /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)) ? 'hp' : 'laptop';
+    run('bukaAplikasi', S.token, app, versi).then(function (url) {
+      var f = $('bingkai');
+      f.onload = function () { if (f.src !== 'about:blank') $('appMuat').classList.add('sembunyi'); };
+      f.src = url;
+    }).catch(function (e) { $('appMuatTeks').textContent = e.message; });
+  }
+  function muatUlangApp() { if (S.app) buka(S.app); }
+  function tutupApp() { $('bingkai').src = 'about:blank'; S.app = ''; tampil('hBeranda'); }
+
+  // ---------- Admin: akun ----------
+  function lencana(a) {
+    var j = a.jamaah ? (a.jamaah === 'admin' ? 'Jamaah: admin' : 'Jamaah: ' + a.jamaah) : '', m = a.musyawarah ? 'Musyawarah: ' + a.musyawarah : '', k = a.keuangan ? 'Keuangan: @' + a.keuangan : '';
+    return [j, m, k].filter(Boolean).map(function (x) { return '<span class="lencana">' + esc(x) + '</span>'; }).join('') || '<span class="lencana off">tanpa akses</span>';
+  }
+  function muatAkun() {
+    run('listAkunPortal', S.token).then(function (l) {
+      S.daftar = l;
+      $('tabelAkun').innerHTML = '<table><tr><th>Akun</th><th>Akses</th><th>Login terakhir</th><th></th></tr>' + l.map(function (a, i) {
+        return '<tr><td><b>' + esc(a.nama) + '</b><div class="ket">@' + esc(a.username) + (a.aktif ? '' : ' · <span style="color:#c0392b">nonaktif</span>') + '</div></td><td>' + lencana(a) + '</td>' +
+          '<td class="ket">' + esc(a.terakhir || '-') + '</td><td><button class="btn sek kecil" type="button" onclick="P.formAkun(' + i + ')">Ubah</button></td></tr>';
+      }).join('') + '</table>';
+    }).catch(function (e) { toast(e.message, true); });
+  }
+  function aturOp() { $('aOpBox').classList.toggle('sembunyi', $('aJ').value !== 'operator'); }
+  function formAkun(i) {
+    var a = i == null ? null : S.daftar[i];
+    $('mAkunJudul').textContent = a ? 'Ubah akun' : 'Tambah akun';
+    $('aU').value = a ? a.username : ''; $('aU').readOnly = !!a;
+    $('aN').value = a ? a.nama : ''; $('aP').value = '';
+    $('aPL').textContent = a ? 'Password baru (kosongkan bila tidak diganti)' : 'Password (min. 6)';
+    var jm = a ? a.jamaah : '';
+    $('aJ').value = /^operator:/.test(jm) ? 'operator' : (jm || ''); $('aOp').value = /^operator:/.test(jm) ? jm.replace(/^operator:/, '') : ''; aturOp();
+    $('aM').value = a ? a.musyawarah : ''; $('aK').value = a ? a.keuangan : ''; $('aA').checked = a ? a.aktif : true;
+    $('aHapus').classList.toggle('sembunyi', !a || a.username === S.akun.username);
+    $('mAkun').classList.remove('sembunyi');
+  }
+  $('fAkun').addEventListener('submit', function (e) {
+    e.preventDefault(); $('aSimpan').disabled = true;
+    var jm = $('aJ').value === 'operator' ? 'operator:' + $('aOp').value.trim() : $('aJ').value;
+    if ($('aJ').value === 'operator' && !$('aOp').value.trim()) { toast('Isi username akun operator Aplikasi Jamaah.', true); $('aSimpan').disabled = false; return; }
+    run('simpanAkunPortal', S.token, { username: $('aU').value, nama: $('aN').value, password: $('aP').value, jamaah: jm, musyawarah: $('aM').value, keuangan: $('aK').value, aktif: $('aA').checked })
+      .then(function (m) { toast(m); tutup('mAkun'); muatAkun(); }).catch(function (er) { toast(er.message, true); }).then(function () { $('aSimpan').disabled = false; });
+  });
+  function hapusAkun() {
+    var u = $('aU').value; if (!confirm('Hapus akun ' + u + '?')) return;
+    run('hapusAkunPortal', S.token, u).then(function (m) { toast(m); tutup('mAkun'); muatAkun(); }).catch(function (er) { toast(er.message, true); });
+  }
+  // ---------- Admin: pengaturan ----------
+  function muatPengaturan() {
+    run('getPengaturanPortal', S.token).then(function (p) { $('pgDesa').value = p.NAMA_DESA || ''; $('pgJ').value = p.URL_JAMAAH || ''; $('pgM').value = p.URL_MUSYAWARAH || ''; $('pgK').value = p.URL_KEUANGAN || ''; }).catch(function () {});
+  }
+  function simpanPengaturan() {
+    run('simpanPengaturanPortal', S.token, { NAMA_DESA: $('pgDesa').value, URL_JAMAAH: $('pgJ').value, URL_MUSYAWARAH: $('pgM').value, URL_KEUANGAN: $('pgK').value })
+      .then(function (m) { toast(m); }).catch(function (e) { toast(e.message, true); });
+  }
+  // ---------- Akun saya ----------
+  function akunSaya() { $('sayaInfo').innerHTML = '<b>' + esc(S.akun.nama) + '</b> · @' + esc(S.akun.username) + '<div style="margin-top:6px">' + lencana(S.akun) + '</div>'; $('pwL').value = $('pwB').value = ''; $('mSaya').classList.remove('sembunyi'); }
+  $('fSaya').addEventListener('submit', function (e) {
+    e.preventDefault();
+    run('gantiPasswordPortal', S.token, $('pwL').value, $('pwB').value).then(function (m) { toast(m); tutup('mSaya'); }).catch(function (er) { toast(er.message, true); });
+  });
+  function tutup(id) { $(id).classList.add('sembunyi'); }
+
+  // ---------- Mulai ----------
+  (function () {
+    var t = bacaToken();
+    if (!t) { tampil('hLogin'); return; }
+    S.token = t;
+    run('cekPortal', t).then(function (r) { if (r) masuk(r); else keLogin(); }).catch(function () { keLogin(); });
+  })();
+  return { buka: buka, tutupApp: tutupApp, muatUlangApp: muatUlangApp, keluar: keluar, formAkun: formAkun, hapusAkun: hapusAkun, aturOp: aturOp,
+    simpanPengaturan: simpanPengaturan, akunSaya: akunSaya, tutup: tutup };
+})();
+</script>
+</body>
+</html>
