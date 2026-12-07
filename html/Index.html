@@ -53,6 +53,7 @@
   .app.jamaah{background:linear-gradient(140deg,#1d3e4f,#3a6e87)}
   .app.musyawarah{background:linear-gradient(140deg,#0a3d2b,#2e7d5b)}
   .app.keuangan{background:linear-gradient(140deg,#1f2937,#b45309)}
+  .app.imam{background:linear-gradient(140deg,#78350f,#d97706)}
   .app.mati{filter:grayscale(1);opacity:.45;cursor:not-allowed}
   .judul{font-size:17px;font-weight:800;color:var(--biru);margin:22px 2px 12px;display:flex;align-items:center;gap:8px}
   .kartu{background:#fff;border-radius:var(--rad);padding:16px;box-shadow:0 2px 10px rgba(20,40,50,.07);margin-bottom:14px}
@@ -116,7 +117,7 @@
       <div class="judul"><i class="fa-solid fa-users-gear"></i> Kelola Akun</div>
       <div class="kartu">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-          <div class="ket">Satu akun untuk ketiga aplikasi. Akses tiap aplikasi diatur per akun.</div>
+          <div class="ket">Satu akun untuk semua aplikasi. Akses tiap aplikasi diatur per akun.</div>
           <button class="btn kecil" type="button" onclick="P.formAkun()"><i class="fa-solid fa-plus"></i> Akun</button>
         </div>
         <div style="overflow-x:auto" id="tabelAkun"></div>
@@ -127,6 +128,7 @@
         <div class="f"><label for="pgJ">Alamat Aplikasi Jamaah (Vercel atau Apps Script)</label><input id="pgJ" placeholder="https://aplikasi-jamaah.vercel.app/exec"></div>
         <div class="f"><label for="pgM">Alamat Aplikasi Musyawarah (Vercel atau Apps Script)</label><input id="pgM" placeholder="https://aplikasi-musyawarah.vercel.app/exec"></div>
         <div class="f"><label for="pgK">Alamat Aplikasi Keuangan (Vercel atau Apps Script)</label><input id="pgK" placeholder="https://aplikasi-keuangan.vercel.app/exec"></div>
+        <div class="f"><label for="pgI">Alamat Dasbor Imam (Vercel atau Apps Script)</label><input id="pgI" placeholder="https://dasbor-imam.vercel.app/"></div>
         <button class="btn" type="button" onclick="P.simpanPengaturan()"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
       </div>
     </div>
@@ -157,6 +159,8 @@
     <div class="f"><label for="aM">Aplikasi Musyawarah</label>
       <select id="aM"><option value="">Tidak ada akses</option><option value="admin">Admin (tanpa ditanya password)</option><option value="pengguna">Pengguna (password musyawarah tetap ditanya)</option></select></div>
     <div class="f"><label for="aK">Aplikasi Keuangan — username di aplikasi Keuangan</label><input id="aK" autocapitalize="none" placeholder="kosongkan bila tidak ada akses"></div>
+    <div class="f"><label for="aI">Dasbor Imam</label>
+      <select id="aI"><option value="">Tidak ada akses</option><option value="lihat">Pembaca (hanya melihat laporan)</option><option value="admin">Admin (laporan + pengaturan dasbor)</option></select></div>
     <div class="f"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aA" style="width:18px;height:18px" checked> Aktif</label></div>
     <div class="ket" style="margin-bottom:12px">Akun dengan Jamaah = Admin dan Musyawarah = Admin adalah <b>admin portal</b> (bisa kelola akun).<br>
       Peran di Keuangan (KU Desa, KU Kelompok, Pengurus) mengikuti akun Keuangan yang ditulis di atas.</div>
@@ -187,7 +191,8 @@ var P = (function () {
   var APP = [
     { id: 'jamaah', nm: 'Data Jamaah', ikon: 'fa-users', ds: 'Data jamaah, presensi, jadwal, laporan, kepengurusan' },
     { id: 'musyawarah', nm: 'Musyawarah', ikon: 'fa-comments', ds: 'Presensi, laporan, usulan & hasil musyawarah' },
-    { id: 'keuangan', nm: 'Keuangan', ikon: 'fa-wallet', ds: 'Setoran, transaksi, setor ke Daerah, laporan kas' }
+    { id: 'keuangan', nm: 'Keuangan', ikon: 'fa-wallet', ds: 'Setoran, transaksi, setor ke Daerah, laporan kas' },
+    { id: 'imam', nm: 'Dasbor Imam', ikon: 'fa-chart-line', ds: 'Laporan ringkas pimpinan: keuangan, kegiatan, musyawarah, pengurus' }
   ];
   function run(fn) {
     var a = [].slice.call(arguments, 1);
@@ -216,7 +221,7 @@ var P = (function () {
     $('hdDesa').textContent = 'Portal Aplikasi Desa';
     $('daftarApp').innerHTML = APP.map(function (a) {
       var peran = r.akun[a.id], boleh = !!peran;
-      var lbl = !boleh ? 'Tidak ada akses' : a.id === 'jamaah' ? (peran === 'admin' ? 'Admin' : 'Operator') : a.id === 'musyawarah' ? (peran === 'admin' ? 'Admin' : 'Pengguna') : '@' + peran;
+      var lbl = !boleh ? 'Tidak ada akses' : a.id === 'jamaah' ? (peran === 'admin' ? 'Admin' : 'Operator') : a.id === 'musyawarah' ? (peran === 'admin' ? 'Admin' : 'Pengguna') : a.id === 'imam' ? (peran === 'admin' ? 'Admin' : 'Pembaca') : '@' + peran;
       return '<button type="button" class="app ' + a.id + (boleh ? '' : ' mati') + '" ' + (boleh ? 'onclick="P.buka(\'' + a.id + '\')"' : 'disabled') + '>' +
         '<span class="peran">' + esc(lbl) + '</span><i class="fa-solid ' + a.ikon + ' ikon"></i><div class="nm">' + a.nm + '</div><div class="ds">' + a.ds + '</div></button>';
     }).join('');
@@ -245,8 +250,8 @@ var P = (function () {
 
   // ---------- Admin: akun ----------
   function lencana(a) {
-    var j = a.jamaah ? (a.jamaah === 'admin' ? 'Jamaah: admin' : 'Jamaah: ' + a.jamaah) : '', m = a.musyawarah ? 'Musyawarah: ' + a.musyawarah : '', k = a.keuangan ? 'Keuangan: @' + a.keuangan : '';
-    return [j, m, k].filter(Boolean).map(function (x) { return '<span class="lencana">' + esc(x) + '</span>'; }).join('') || '<span class="lencana off">tanpa akses</span>';
+    var j = a.jamaah ? (a.jamaah === 'admin' ? 'Jamaah: admin' : 'Jamaah: ' + a.jamaah) : '', m = a.musyawarah ? 'Musyawarah: ' + a.musyawarah : '', k = a.keuangan ? 'Keuangan: @' + a.keuangan : '', im = a.imam ? 'Imam: ' + a.imam : '';
+    return [j, m, k, im].filter(Boolean).map(function (x) { return '<span class="lencana">' + esc(x) + '</span>'; }).join('') || '<span class="lencana off">tanpa akses</span>';
   }
   function muatAkun() {
     run('listAkunPortal', S.token).then(function (l) {
@@ -266,7 +271,7 @@ var P = (function () {
     $('aPL').textContent = a ? 'Password baru (kosongkan bila tidak diganti)' : 'Password (min. 6)';
     var jm = a ? a.jamaah : '';
     $('aJ').value = /^operator:/.test(jm) ? 'operator' : (jm || ''); $('aOp').value = /^operator:/.test(jm) ? jm.replace(/^operator:/, '') : ''; aturOp();
-    $('aM').value = a ? a.musyawarah : ''; $('aK').value = a ? a.keuangan : ''; $('aA').checked = a ? a.aktif : true;
+    $('aM').value = a ? a.musyawarah : ''; $('aK').value = a ? a.keuangan : ''; $('aI').value = a ? (a.imam || '') : ''; $('aA').checked = a ? a.aktif : true;
     $('aHapus').classList.toggle('sembunyi', !a || a.username === S.akun.username);
     $('mAkun').classList.remove('sembunyi');
   }
@@ -274,7 +279,7 @@ var P = (function () {
     e.preventDefault(); $('aSimpan').disabled = true;
     var jm = $('aJ').value === 'operator' ? 'operator:' + $('aOp').value.trim() : $('aJ').value;
     if ($('aJ').value === 'operator' && !$('aOp').value.trim()) { toast('Isi username akun operator Aplikasi Jamaah.', true); $('aSimpan').disabled = false; return; }
-    run('simpanAkunPortal', S.token, { username: $('aU').value, nama: $('aN').value, password: $('aP').value, jamaah: jm, musyawarah: $('aM').value, keuangan: $('aK').value, aktif: $('aA').checked })
+    run('simpanAkunPortal', S.token, { username: $('aU').value, nama: $('aN').value, password: $('aP').value, jamaah: jm, musyawarah: $('aM').value, keuangan: $('aK').value, imam: $('aI').value, aktif: $('aA').checked })
       .then(function (m) { toast(m); tutup('mAkun'); muatAkun(); }).catch(function (er) { toast(er.message, true); }).then(function () { $('aSimpan').disabled = false; });
   });
   function hapusAkun() {
@@ -283,10 +288,10 @@ var P = (function () {
   }
   // ---------- Admin: pengaturan ----------
   function muatPengaturan() {
-    run('getPengaturanPortal', S.token).then(function (p) { $('pgDesa').value = p.NAMA_DESA || ''; $('pgJ').value = p.URL_JAMAAH || ''; $('pgM').value = p.URL_MUSYAWARAH || ''; $('pgK').value = p.URL_KEUANGAN || ''; }).catch(function () {});
+    run('getPengaturanPortal', S.token).then(function (p) { $('pgDesa').value = p.NAMA_DESA || ''; $('pgJ').value = p.URL_JAMAAH || ''; $('pgM').value = p.URL_MUSYAWARAH || ''; $('pgK').value = p.URL_KEUANGAN || ''; $('pgI').value = p.URL_IMAM || ''; }).catch(function () {});
   }
   function simpanPengaturan() {
-    run('simpanPengaturanPortal', S.token, { NAMA_DESA: $('pgDesa').value, URL_JAMAAH: $('pgJ').value, URL_MUSYAWARAH: $('pgM').value, URL_KEUANGAN: $('pgK').value })
+    run('simpanPengaturanPortal', S.token, { NAMA_DESA: $('pgDesa').value, URL_JAMAAH: $('pgJ').value, URL_MUSYAWARAH: $('pgM').value, URL_KEUANGAN: $('pgK').value, URL_IMAM: $('pgI').value })
       .then(function (m) { toast(m); }).catch(function (e) { toast(e.message, true); });
   }
   // ---------- Akun saya ----------
