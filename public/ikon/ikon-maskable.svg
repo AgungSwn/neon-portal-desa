@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDBA74"/><stop offset=".55" stop-color="#FB7185"/><stop offset="1" stop-color="#E11D48"/></linearGradient>
+<radialGradient id="kilau" cx=".25" cy=".18" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="dalam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F472B6"/><stop offset="1" stop-color="#4C1D95"/></linearGradient>
+<clipPath id="c"><rect width="512" height="512" rx="0"/></clipPath></defs>
+<g clip-path="url(#c)"><rect width="512" height="512" fill="url(#bg)"/><rect width="512" height="512" fill="url(#kilau)"/>
+<circle cx="440" cy="460" r="150" fill="#fff" opacity=".08"/></g>
+<g transform="translate(46.08000000000001 46.08000000000001) scale(0.82)">
+<g transform="translate(12 14)" opacity=".35" fill="#4C0519">
+  <path d="M146 396V240a110 110 0 0 1 220 0v156z" />
+  <path d="M182 396V244a74 74 0 0 1 148 0v152z" />
+  <path d="M182 396V244a74 74 0 0 1 148 0v152z" />
+  <path d="M256 252 C263.2 284.8 263.2 284.8 296 292 C263.2 299.2 263.2 299.2 256 332 C248.8 299.2 248.8 299.2 216 292 C248.8 284.8 248.8 284.8 256 252Z" />
+  <rect x="120" y="388" width="272" height="26" rx="13" /></g>
+
+  <path d="M146 396V240a110 110 0 0 1 220 0v156z" fill="#fff"/>
+  <path d="M182 396V244a74 74 0 0 1 148 0v152z" fill="#7C3AED"/>
+  <path d="M182 396V244a74 74 0 0 1 148 0v152z" fill="url(#dalam)"/>
+  <path d="M256 252 C263.2 284.8 263.2 284.8 296 292 C263.2 299.2 263.2 299.2 256 332 C248.8 299.2 248.8 299.2 216 292 C248.8 284.8 248.8 284.8 256 252Z" fill="#FDE68A"/>
+  <rect x="120" y="388" width="272" height="26" rx="13" fill="#fff"/><path d="M392 106 C395.96 124.04 395.96 124.04 414 128 C395.96 131.96 395.96 131.96 392 150 C388.04 131.96 388.04 131.96 370 128 C388.04 124.04 388.04 124.04 392 106Z" fill="#fff"/><path d="M122 137 C124.34 147.66 124.34 147.66 135 150 C124.34 152.34 124.34 152.34 122 163 C119.66 152.34 119.66 152.34 109 150 C119.66 147.66 119.66 147.66 122 137Z" fill="#FEF3C7"/></g></svg>
