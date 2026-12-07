@@ -2,25 +2,28 @@
  * =====================================================================
  *  PORTAL DESA CANDI BADUT — satu pintu & satu login untuk:
  *    1. Aplikasi Jamaah     2. Aplikasi Musyawarah     3. Aplikasi Keuangan
+ *    4. Dasbor Imam (laporan pimpinan)
  *
  *  LANGKAH PERTAMA: jalankan setupPortal() satu kali dari editor.
  *  Login awal: admin / admin123  (segera ganti di menu Akun).
  *
- *  Sheet "Akun"      : Username | Nama | Hash | Salt | Aktif | Jamaah | Musyawarah | Keuangan | Login Terakhir
+ *  Sheet "Akun"      : Username | Nama | Hash | Salt | Aktif | Jamaah | Musyawarah | Keuangan | Login Terakhir | Imam
  *     Jamaah     : (kosong) | admin | operator:<username akun operator Aplikasi Jamaah>
  *     Musyawarah : (kosong) | admin | pengguna
  *     Keuangan   : (kosong) | <username di Aplikasi Keuangan>
+ *     Imam       : (kosong) | admin | lihat   (Dasbor Imam; kolom ke-10, ditambahkan otomatis)
  *  Sheet "Pengaturan": Kunci | Nilai  (URL ketiga aplikasi, nama desa)
  *     URL boleh alamat Vercel (https://xxx.vercel.app/exec) atau Web App Apps Script (.../exec).
  * =====================================================================
  */
 var PORTAL_NAMA_ = 'Portal Desa Candi Badut';
 var PORTAL_SESI_DETIK_ = 6 * 3600;
-var KOLOM_AKUN_ = ['Username', 'Nama', 'Hash', 'Salt', 'Aktif', 'Jamaah', 'Musyawarah', 'Keuangan', 'Login Terakhir'];
+var KOLOM_AKUN_ = ['Username', 'Nama', 'Hash', 'Salt', 'Aktif', 'Jamaah', 'Musyawarah', 'Keuangan', 'Login Terakhir', 'Imam'];
 var APLIKASI_ = {
   jamaah:     { judul: 'Data Jamaah', url: 'URL_JAMAAH' },
   musyawarah: { judul: 'Musyawarah',  url: 'URL_MUSYAWARAH' },
-  keuangan:   { judul: 'Keuangan',    url: 'URL_KEUANGAN' }
+  keuangan:   { judul: 'Keuangan',    url: 'URL_KEUANGAN' },
+  imam:       { judul: 'Dasbor Imam', url: 'URL_IMAM' }
 };
 
 function doGet() {
@@ -43,13 +46,13 @@ function setupPortal() {
   }
   if (a.getLastRow() < 2) {
     var salt = Utilities.getUuid();
-    a.appendRow(['admin', 'Admin Desa', _hashPortal_('admin123', salt), salt, true, 'admin', 'admin', 'admin', '']);
+    a.appendRow(['admin', 'Admin Desa', _hashPortal_('admin123', salt), salt, true, 'admin', 'admin', 'admin', '', 'admin']);
   }
   var p = ss.getSheetByName('Pengaturan') || ss.insertSheet('Pengaturan');
   if (p.getLastRow() === 0) {
     p.appendRow(['Kunci', 'Nilai']);
     p.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#1d3e4f').setFontColor('#fff');
-    [['NAMA_DESA', 'Desa Candi Badut'], ['URL_JAMAAH', ''], ['URL_MUSYAWARAH', ''], ['URL_KEUANGAN', '']].forEach(function (r) { p.appendRow(r); });
+    [['NAMA_DESA', 'Desa Candi Badut'], ['URL_JAMAAH', ''], ['URL_MUSYAWARAH', ''], ['URL_KEUANGAN', ''], ['URL_IMAM', '']].forEach(function (r) { p.appendRow(r); });
     p.setColumnWidth(1, 180); p.setColumnWidth(2, 520);
   }
   ['Sheet1', 'Lembar1'].forEach(function (n) { var s = ss.getSheetByName(n); if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s); });
@@ -90,6 +93,7 @@ function bukaAplikasi(token, app, versi) {
   var r = peran, x = '';
   if (app === 'jamaah' && /^operator:/i.test(peran)) { r = 'operator'; x = peran.replace(/^operator:/i, '').trim(); }
   if (app === 'keuangan') { r = 'akun'; x = peran; }
+  if (app === 'imam') r = peran === 'admin' ? 'admin' : 'lihat';
   var tiket = _ssoBuat_(app, { u: a.username, n: a.nama, r: r, x: x });
   var q = 'sso=' + encodeURIComponent(tiket);
   if (versi === 'hp' || versi === 'laptop') q += '&versi=' + versi;
@@ -109,22 +113,26 @@ function simpanAkunPortal(token, d) {
   var nama = String(d.nama || '').trim().slice(0, 80);
   if (!nama) throw new Error('Nama wajib diisi.');
   var jm = String(d.jamaah || '').trim(), mu = String(d.musyawarah || '').trim(), ku = String(d.keuangan || '').trim().toLowerCase();
+  var im = String(d.imam || '').trim();
+  if (im && ['admin', 'lihat'].indexOf(im) < 0) throw new Error('Akses Dasbor Imam harus "admin" atau "lihat".');
   if (jm && jm !== 'admin' && !/^operator:[a-z0-9._-]+$/i.test(jm)) throw new Error('Akses Jamaah harus "admin" atau "operator:<username operator>".');
   if (mu && ['admin', 'pengguna'].indexOf(mu) < 0) throw new Error('Akses Musyawarah harus "admin" atau "pengguna".');
   var aktif = d.aktif !== false, pw = String(d.password || '');
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     var sh = _sheetPortal_('Akun'), ada = _akunCariPortal_(username);
+    if (String(sh.getRange(1, 10).getValue() || '') !== 'Imam') sh.getRange(1, 10).setValue('Imam');
     if (ada) {
       if (username === admin.username && !aktif) throw new Error('Tidak bisa menonaktifkan akun sendiri.');
       sh.getRange(ada.baris, 2).setValue(nama);
       sh.getRange(ada.baris, 5, 1, 4).setValues([[aktif, jm, mu, ku]]);
+      sh.getRange(ada.baris, 10).setValue(im);
       if (pw) { if (pw.length < 6) throw new Error('Password minimal 6 karakter.'); var s1 = Utilities.getUuid(); sh.getRange(ada.baris, 3, 1, 2).setValues([[_hashPortal_(pw, s1), s1]]); }
       return 'Akun ' + username + ' diperbarui.';
     }
     if (pw.length < 6) throw new Error('Password minimal 6 karakter untuk akun baru.');
     var s2 = Utilities.getUuid();
-    sh.appendRow([username, nama, _hashPortal_(pw, s2), s2, aktif, jm, mu, ku, '']);
+    sh.appendRow([username, nama, _hashPortal_(pw, s2), s2, aktif, jm, mu, ku, '', im]);
     return 'Akun ' + username + ' ditambahkan.';
   } finally { lock.releaseLock(); }
 }
@@ -141,7 +149,7 @@ function simpanPengaturanPortal(token, d) {
   d = d || {};
   var sh = _sheetPortal_('Pengaturan'), v = sh.getDataRange().getValues(), baris = {};
   for (var i = 1; i < v.length; i++) baris[String(v[i][0])] = i + 1;
-  ['NAMA_DESA', 'URL_JAMAAH', 'URL_MUSYAWARAH', 'URL_KEUANGAN'].forEach(function (k) {
+  ['NAMA_DESA', 'URL_JAMAAH', 'URL_MUSYAWARAH', 'URL_KEUANGAN', 'URL_IMAM'].forEach(function (k) {
     if (!(k in d)) return;
     var nilai = String(d[k] || '').trim();
     if (/^URL_/.test(k) && nilai && !_urlAplikasiSah_(nilai)) throw new Error('URL harus alamat Vercel (https://....vercel.app/...) atau link Web App Apps Script yang berakhiran /exec (' + k + ').');
@@ -173,13 +181,13 @@ function _akunBacaPortal_() {
   for (var i = 1; i < v.length; i++) {
     if (!v[i][0]) continue;
     out.push({ baris: i + 1, username: String(v[i][0]).trim().toLowerCase(), nama: String(v[i][1] || ''), hash: String(v[i][2] || ''), salt: String(v[i][3] || ''),
-      aktif: _aktifPortal_(v[i][4]), jamaah: String(v[i][5] || '').trim(), musyawarah: String(v[i][6] || '').trim(), keuangan: String(v[i][7] || '').trim(),
+      aktif: _aktifPortal_(v[i][4]), jamaah: String(v[i][5] || '').trim(), musyawarah: String(v[i][6] || '').trim(), keuangan: String(v[i][7] || '').trim(), imam: String(v[i][9] || '').trim(),
       terakhir: v[i][8] instanceof Date ? Utilities.formatDate(v[i][8], Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm') : String(v[i][8] || '') });
   }
   return out;
 }
 function _akunCariPortal_(u) { u = String(u || '').trim().toLowerCase(); return _akunBacaPortal_().filter(function (a) { return a.username === u; })[0] || null; }
-function _akunPublik_(a) { return { username: a.username, nama: a.nama, aktif: a.aktif, jamaah: a.jamaah, musyawarah: a.musyawarah, keuangan: a.keuangan, terakhir: a.terakhir, admin: _adminPortal_(a) }; }
+function _akunPublik_(a) { return { username: a.username, nama: a.nama, aktif: a.aktif, jamaah: a.jamaah, musyawarah: a.musyawarah, keuangan: a.keuangan, imam: a.imam, terakhir: a.terakhir, admin: _adminPortal_(a) }; }
 function _adminPortal_(a) { return a.jamaah === 'admin' && a.musyawarah === 'admin'; }
 function _sesiPortal_(token, harusAdmin) {
   if (!token) throw new Error('SESI_HABIS');
